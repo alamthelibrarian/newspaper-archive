@@ -17,6 +17,8 @@ location ^~ /wp-content/uploads/newspaper-archive-private/ {
 }
 ```
 
+As a second layer, stored filenames are random and are not published to anonymous visitors, and an admin notice appears on the issue screens when a test file in the directory can be fetched. Neither replaces the server rule. A link that was already shared or cached stays valid until the file is renamed or the rule is in place.
+
 Reload the Nginx configuration after making this change. If WordPress uses a custom uploads path, multisite, an alias, or a CDN, adapt the rule to the actual public URL of the uploads directory. Test the direct URL of a members-only PDF while logged out; it must return 403 or 404, not the PDF contents.
 
 For Apache installations, ensure that `AllowOverride` permits access rules in the uploads directory. If `.htaccess` rules are not applied by the server, members-only PDFs may remain directly accessible. For environments requiring stronger confidentiality, storage outside the document root is a stronger option and must be configured by the server administrator.

@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04
+
+### Security
+- Members-only PDFs could be downloaded without logging in on servers that ignore `.htaccess` (such as Nginx without the deny rule), because the media REST API published their location. Stored filenames are now random (existing files are renamed on upgrade), and anonymous responses no longer include the location.
+- Warn on the issue screens when the web server serves the protected directory.
+
+### Fixed
+- PDFs can be read on mobile browsers: the iframe is replaced by a page-by-page reader built on a bundled copy of PDF.js 6.5.438.
+- The Indonesian interface now works: the compiled translation is included and new strings are translated.
+- Issues without a publication date are no longer missing from listings.
+
 ### Changed
 - Issue cards, the no-cover placeholder and the PDF viewer area use a black background with white text instead of inheriting theme colours. Override with the `--na-card-bg` and `--na-card-fg` CSS custom properties.
 

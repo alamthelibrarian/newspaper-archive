@@ -65,6 +65,19 @@ function newspaper_archive_private_dir() {
 }
 
 /**
+ * Build an unguessable filename for a protected PDF.
+ *
+ * The name is the last line of defence on servers that ignore the denial files,
+ * so it must not be derivable from the attachment ID or the original filename.
+ *
+ * @param int $attachment_id Attachment ID.
+ * @return string
+ */
+function newspaper_archive_private_filename( $attachment_id ) {
+	return absint( $attachment_id ) . '-' . wp_generate_password( 24, false ) . '.pdf';
+}
+
+/**
  * Check whether another issue already uses this attachment.
  *
  * @param int $attachment_id Attachment ID.
@@ -188,10 +201,19 @@ function newspaper_archive_set_file_access( $attachment_id, $access ) {
 		if ( $original && 0 === strpos( $relative, 'newspaper-archive-private/' ) ) {
 			// Already protected; files moved by 0.3.0 may still have public previews.
 			$directory = newspaper_archive_private_dir();
-			return $directory
-				&& newspaper_archive_is_safe_relative_path( $original )
-				&& is_readable( get_attached_file( $attachment_id ) )
-				&& newspaper_archive_remove_previews( $attachment_id, $original );
+			$current   = get_attached_file( $attachment_id );
+			if ( ! $directory || ! newspaper_archive_is_safe_relative_path( $original ) || ! is_readable( $current ) ) {
+				return false;
+			}
+			// Versions up to 0.4.0 used predictable names; replace them.
+			if ( ! preg_match( '/^' . $attachment_id . '-[A-Za-z0-9]{24}\.pdf$/', basename( $relative ) ) ) {
+				$filename = newspaper_archive_private_filename( $attachment_id );
+				if ( ! $filesystem->move( $current, trailingslashit( $directory ) . $filename, false ) ) {
+					return false;
+				}
+				update_post_meta( $attachment_id, '_wp_attached_file', 'newspaper-archive-private/' . $filename );
+			}
+			return newspaper_archive_remove_previews( $attachment_id, $original );
 		}
 		if ( ! newspaper_archive_is_safe_relative_path( $relative ) ) {
 			return false;
@@ -205,12 +227,8 @@ function newspaper_archive_set_file_access( $attachment_id, $access ) {
 		if ( ! $directory || ! newspaper_archive_remove_previews( $attachment_id, $relative ) ) {
 			return false;
 		}
-		$filename = $attachment_id . '-' . sanitize_file_name( basename( $relative ) );
+		$filename = newspaper_archive_private_filename( $attachment_id );
 		$target   = trailingslashit( $directory ) . $filename;
-		if ( file_exists( $target ) && wp_normalize_path( $real ) !== wp_normalize_path( $target ) ) {
-			$filename = $attachment_id . '-' . wp_generate_password( 8, false ) . '-' . sanitize_file_name( basename( $relative ) );
-			$target   = trailingslashit( $directory ) . $filename;
-		}
 		if ( ! $filesystem->move( $real, $target, false ) ) {
 			return false;
 		}

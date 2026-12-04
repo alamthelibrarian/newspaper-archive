@@ -3,7 +3,7 @@
  * Plugin Name:       Newspaper Archive
  * Plugin URI:        https://github.com/alamthelibrarian/newspaper-archive
  * Description:       Manage and display a library's digital newspaper collection (PDF): issue metadata, search, title and year filters, and a built-in PDF reader.
- * Version:           0.4.0
+ * Version:           0.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Muhammad Saiful Alam
@@ -21,12 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NEWSPAPER_ARCHIVE_VERSION', '0.4.0' );
+define( 'NEWSPAPER_ARCHIVE_VERSION', '0.5.0' );
 define( 'NEWSPAPER_ARCHIVE_FILE', __FILE__ );
 define( 'NEWSPAPER_ARCHIVE_URL', plugin_dir_url( __FILE__ ) );
-define( 'NEWSPAPER_ARCHIVE_STORAGE_VERSION', 2 );
+define( 'NEWSPAPER_ARCHIVE_STORAGE_VERSION', 3 );
 
 require_once __DIR__ . '/includes/storage.php';
+require_once __DIR__ . '/includes/privacy.php';
 
 // ------------------------------------------------------------------
 // 1. Helpers
@@ -236,6 +237,44 @@ function newspaper_archive_register() {
 }
 add_action( 'init', 'newspaper_archive_register' );
 
+/**
+ * Give every issue a publication date field, even an empty one.
+ *
+ * The listings sort by this field, and WordPress leaves out posts that lack the
+ * field they are sorted by.
+ *
+ * @param int $post_id Issue ID.
+ */
+function newspaper_archive_ensure_date( $post_id ) {
+	if ( 'newspaper_issue' === get_post_type( $post_id ) ) {
+		add_post_meta( $post_id, '_newspaper_archive_date', '', true );
+	}
+}
+add_action( 'wp_after_insert_post', 'newspaper_archive_ensure_date' );
+
+/**
+ * Add the date field to issues saved before it was guaranteed.
+ */
+function newspaper_archive_backfill_dates() {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'newspaper_issue',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one-off upgrade task.
+				array(
+					'key'     => '_newspaper_archive_date',
+					'compare' => 'NOT EXISTS',
+				),
+			),
+		)
+	);
+	foreach ( $ids as $post_id ) {
+		newspaper_archive_ensure_date( $post_id );
+	}
+}
+
 register_activation_hook(
 	NEWSPAPER_ARCHIVE_FILE,
 	function () {
@@ -261,14 +300,15 @@ register_deactivation_hook(
  * Start the background storage migration after an update.
  *
  * Versions before 0.3.0 kept members-only PDFs in the public Media Library, and
- * 0.3.0 left their preview images public. Every members-only issue is therefore
- * re-checked in small WP-Cron batches instead of relying on manual re-saves.
+ * 0.3.0 left their preview images public. 0.4.0 used guessable private filenames.
+ * Every members-only issue is therefore re-checked in small WP-Cron batches instead of relying on manual re-saves.
  */
 function newspaper_archive_maybe_upgrade() {
 	if ( (int) get_option( 'newspaper_archive_storage_version', 0 ) >= NEWSPAPER_ARCHIVE_STORAGE_VERSION ) {
 		return;
 	}
 	update_option( 'newspaper_archive_storage_version', NEWSPAPER_ARCHIVE_STORAGE_VERSION );
+	newspaper_archive_backfill_dates();
 	update_option( 'newspaper_archive_migration_cursor', 0, false );
 	delete_option( 'newspaper_archive_migration_failures' );
 	if ( ! wp_next_scheduled( 'newspaper_archive_migrate' ) ) {
@@ -728,7 +768,7 @@ function newspaper_archive_serve_pdf() {
 		ob_end_clean();
 	}
 	header( 'Content-Type: application/pdf' );
-	header( 'Content-Disposition: ' . ( $download ? 'attachment' : 'inline' ) . '; filename="' . sanitize_file_name( basename( $path ) ) . '"' );
+	header( 'Content-Disposition: ' . ( $download ? 'attachment' : 'inline' ) . '; filename="' . sanitize_file_name( basename( $original ) ) . '"' );
 	header( 'Content-Length: ' . filesize( $path ) );
 	header( 'X-Content-Type-Options: nosniff' );
 	readfile( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
@@ -783,11 +823,8 @@ add_filter(
 				esc_html__( 'Log in to read it.', 'newspaper-archive' )
 			);
 		} else {
-			printf(
-				'<iframe class="na-viewer" src="%s" title="%s"></iframe>',
-				esc_url( $view ),
-				esc_attr( get_the_title( $post_id ) )
-			);
+			wp_enqueue_script( 'newspaper-archive-reader' );
+			newspaper_archive_reader_html( $view, get_the_title( $post_id ) );
 			printf(
 				'<p><a class="na-btn" href="%s" target="_blank" rel="noopener">%s</a></p>',
 				esc_url( newspaper_archive_file_url( $post_id, true ) ),
@@ -800,6 +837,27 @@ add_filter(
 		return $content . ob_get_clean();
 	}
 );
+
+/**
+ * Print the page-by-page PDF reader. Many mobile browsers cannot show a PDF in
+ * a frame, so pages are drawn with the bundled PDF.js.
+ *
+ * @param string $url   PDF URL.
+ * @param string $title Issue title.
+ */
+function newspaper_archive_reader_html( $url, $title ) {
+	printf( '<div class="na-reader na-viewer" data-pdf="%s" data-state="loading">', esc_url( $url ) );
+	echo '<div class="na-toolbar">';
+	printf( '<button type="button" class="na-prev" aria-label="%s" disabled>&lsaquo;</button>', esc_attr__( 'Previous page', 'newspaper-archive' ) );
+	echo '<span class="na-page" aria-live="polite">&hellip;</span>';
+	printf( '<button type="button" class="na-next" aria-label="%s" disabled>&rsaquo;</button>', esc_attr__( 'Next page', 'newspaper-archive' ) );
+	printf( '<button type="button" class="na-zoom-out" aria-label="%s" disabled>&minus;</button>', esc_attr__( 'Zoom out', 'newspaper-archive' ) );
+	printf( '<button type="button" class="na-zoom-in" aria-label="%s" disabled>+</button>', esc_attr__( 'Zoom in', 'newspaper-archive' ) );
+	echo '</div>';
+	printf( '<p class="na-status" role="status">%s</p>', esc_html__( 'Loading PDF&hellip;', 'newspaper-archive' ) );
+	printf( '<div class="na-stage" tabindex="0" role="region" aria-label="%s"><canvas></canvas></div>', esc_attr( $title ) );
+	echo '</div>';
+}
 
 /**
  * Print Dublin Core meta tags on a single issue page.
@@ -1017,5 +1075,15 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_style( 'newspaper-archive', NEWSPAPER_ARCHIVE_URL . 'assets/style.css', array(), NEWSPAPER_ARCHIVE_VERSION );
+		wp_register_script( 'newspaper-archive-reader', NEWSPAPER_ARCHIVE_URL . 'assets/reader.js', array(), NEWSPAPER_ARCHIVE_VERSION, true );
+		wp_localize_script(
+			'newspaper-archive-reader',
+			'newspaperArchiveReader',
+			array(
+				'base'    => NEWSPAPER_ARCHIVE_URL . 'assets/pdfjs/',
+				'version' => NEWSPAPER_ARCHIVE_VERSION,
+				'error'   => __( 'The PDF could not be displayed. Use the button below to open it.', 'newspaper-archive' ),
+			)
+		);
 	}
 );

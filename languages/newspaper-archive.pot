@@ -1,227 +1,289 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# Copyright (C) YEAR Muhammad Saiful Alam
 # This file is distributed under the same license as the Newspaper Archive package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Newspaper Archive 0.3.0\n"
+"Project-Id-Version: Newspaper Archive 0.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/alamthelibrarian/newspaper-archive/"
 "issues\n"
-"POT-Creation-Date: 2026-11-09 00:00+0000\n"
+"POT-Creation-Date: 2026-12-04 15:15+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: newspaper-archive.php:168
+#: newspaper-archive.php:173
 msgid "Newspaper Archive"
 msgstr ""
 
-#: newspaper-archive.php:169
+#: newspaper-archive.php:174
 msgid "Newspaper Issue"
 msgstr ""
 
-#: newspaper-archive.php:170
+#: newspaper-archive.php:175
 msgid "Add Issue"
 msgstr ""
 
-#: newspaper-archive.php:171
+#: newspaper-archive.php:176
 msgid "Add Newspaper Issue"
 msgstr ""
 
-#: newspaper-archive.php:172
+#: newspaper-archive.php:177
 msgid "Edit Newspaper Issue"
 msgstr ""
 
-#: newspaper-archive.php:173
+#: newspaper-archive.php:178
 msgid "New Newspaper Issue"
 msgstr ""
 
-#: newspaper-archive.php:174
+#: newspaper-archive.php:179
 msgid "View Newspaper Issue"
 msgstr ""
 
-#: newspaper-archive.php:175
+#: newspaper-archive.php:180
 msgid "All Issues"
 msgstr ""
 
-#: newspaper-archive.php:176
+#: newspaper-archive.php:181
 msgid "Search Issues"
 msgstr ""
 
-#: newspaper-archive.php:177
+#: newspaper-archive.php:182
 msgid "No newspaper issues found."
 msgstr ""
 
-#: newspaper-archive.php:178
+#: newspaper-archive.php:183
 msgid "No newspaper issues found in Trash."
 msgstr ""
 
-#: newspaper-archive.php:194
+#: newspaper-archive.php:199
 msgid "Newspaper Titles"
 msgstr ""
 
-#: newspaper-archive.php:195
+#: newspaper-archive.php:200
 msgid "Newspaper Title"
 msgstr ""
 
-#: newspaper-archive.php:196
+#: newspaper-archive.php:201
 msgid "Add Newspaper Title"
 msgstr ""
 
-#: newspaper-archive.php:197
+#: newspaper-archive.php:202
 msgid "Edit Newspaper Title"
 msgstr ""
 
-#: newspaper-archive.php:198
+#: newspaper-archive.php:203
 msgid "Search Newspaper Titles"
 msgstr ""
 
-#: newspaper-archive.php:199
+#: newspaper-archive.php:204
 msgid "All Newspaper Titles"
 msgstr ""
 
-#: newspaper-archive.php:252
+#: newspaper-archive.php:381
+msgid ""
+"Newspaper Archive is moving members-only PDFs into protected storage in the "
+"background. Until it finishes, some members-only files may still be publicly "
+"reachable."
+msgstr ""
+
+#: newspaper-archive.php:404
+#, php-format
+msgid ""
+"Newspaper Archive could not protect the PDF of %d members-only issue. Its "
+"file may still be publicly reachable; check that the uploads directory is "
+"writable, then save the issue again:"
+msgid_plural ""
+"Newspaper Archive could not protect the PDFs of %d members-only issues. "
+"Their files may still be publicly reachable; check that the uploads "
+"directory is writable, then save each issue again:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: newspaper-archive.php:425
 msgid "Issue Metadata"
 msgstr ""
 
-#: newspaper-archive.php:273 newspaper-archive.php:363
-#: newspaper-archive.php:498
+#: newspaper-archive.php:446 newspaper-archive.php:667
+#: newspaper-archive.php:806
 msgid "Publication date"
 msgstr ""
 
-#: newspaper-archive.php:277
+#: newspaper-archive.php:450
 msgid "Edition / number"
 msgstr ""
 
-#: newspaper-archive.php:281
+#: newspaper-archive.php:454
 msgid "Number of pages"
 msgstr ""
 
-#: newspaper-archive.php:285
+#: newspaper-archive.php:458
 msgid "Access"
 msgstr ""
 
-#: newspaper-archive.php:288
+#: newspaper-archive.php:461
 msgid "Public (read and download)"
 msgstr ""
 
-#: newspaper-archive.php:289
+#: newspaper-archive.php:462
 msgid "Members only (login required)"
 msgstr ""
 
-#: newspaper-archive.php:294
+#: newspaper-archive.php:467
 msgid "PDF file"
 msgstr ""
 
-#: newspaper-archive.php:297 newspaper-archive.php:324
+#: newspaper-archive.php:470 newspaper-archive.php:497
 msgid "No file selected"
 msgstr ""
 
-#: newspaper-archive.php:298
+#: newspaper-archive.php:471
 msgid "Select or upload PDF"
 msgstr ""
 
-#: newspaper-archive.php:299
+#: newspaper-archive.php:472
 msgid "Remove"
 msgstr ""
 
-#: newspaper-archive.php:322
+#: newspaper-archive.php:495
 msgid "Select newspaper PDF"
 msgstr ""
 
-#: newspaper-archive.php:323
+#: newspaper-archive.php:496
 msgid "Use this file"
 msgstr ""
 
-#: newspaper-archive.php:364 newspaper-archive.php:501
+#: newspaper-archive.php:659
+msgid ""
+"The PDF was not attached. Check that it is a PDF you are allowed to edit, "
+"that it is not assigned to another issue, and that the uploads directory is "
+"writable."
+msgstr ""
+
+#: newspaper-archive.php:668 newspaper-archive.php:809
 msgid "Edition"
 msgstr ""
 
-#: newspaper-archive.php:433 newspaper-archive.php:436
-#: newspaper-archive.php:452
+#: newspaper-archive.php:737 newspaper-archive.php:740
+#: newspaper-archive.php:759
 msgid "File not found."
 msgstr ""
 
-#: newspaper-archive.php:439
+#: newspaper-archive.php:743
 msgid "This issue is password protected."
 msgstr ""
 
-#: newspaper-archive.php:446
+#: newspaper-archive.php:750
 msgid "You do not have access to this file."
 msgstr ""
 
-#: newspaper-archive.php:495 newspaper-archive.php:657
+#: newspaper-archive.php:803 newspaper-archive.php:983
 msgid "Newspaper"
 msgstr ""
 
-#: newspaper-archive.php:504
+#: newspaper-archive.php:812
 msgid "Pages"
 msgstr ""
 
-#: newspaper-archive.php:509
+#: newspaper-archive.php:817
 msgid "The PDF file is not available yet."
 msgstr ""
 
-#: newspaper-archive.php:513
+#: newspaper-archive.php:821
 msgid "This collection is for members only."
 msgstr ""
 
-#: newspaper-archive.php:515
+#: newspaper-archive.php:823
 msgid "Log in to read it."
 msgstr ""
 
-#: newspaper-archive.php:526
+#: newspaper-archive.php:831
 msgid "Open / download PDF"
 msgstr ""
 
-#: newspaper-archive.php:653 newspaper-archive.php:671
+#: newspaper-archive.php:851
+msgid "Previous page"
+msgstr ""
+
+#: newspaper-archive.php:853
+msgid "Next page"
+msgstr ""
+
+#: newspaper-archive.php:854
+msgid "Zoom out"
+msgstr ""
+
+#: newspaper-archive.php:855
+msgid "Zoom in"
+msgstr ""
+
+#: newspaper-archive.php:857
+msgid "Loading PDF&hellip;"
+msgstr ""
+
+#: newspaper-archive.php:979 newspaper-archive.php:997
 msgid "Search"
 msgstr ""
 
-#: newspaper-archive.php:654
+#: newspaper-archive.php:980
 msgid "Search title or keyword"
 msgstr ""
 
-#: newspaper-archive.php:658
+#: newspaper-archive.php:984
 msgid "All newspapers"
 msgstr ""
 
-#: newspaper-archive.php:665
+#: newspaper-archive.php:991
 msgid "Year"
 msgstr ""
 
-#: newspaper-archive.php:666
+#: newspaper-archive.php:992
 msgid "All years"
 msgstr ""
 
 #. translators: %s: edition number or name.
-#: newspaper-archive.php:698
+#: newspaper-archive.php:1024
 #, php-format
 msgid "Edition %s"
 msgstr ""
 
-#: newspaper-archive.php:727
+#: newspaper-archive.php:1053
 msgid "&laquo; Previous"
 msgstr ""
 
-#: newspaper-archive.php:728
+#: newspaper-archive.php:1054
 msgid "Next &raquo;"
 msgstr ""
 
-#: newspaper-archive.php:732
+#: newspaper-archive.php:1058
 msgid "Pagination"
 msgstr ""
 
-#: newspaper-archive.php:735
+#: newspaper-archive.php:1061
 msgid "No matching issues found."
 msgstr ""
 
+#: newspaper-archive.php:1085
+msgid "The PDF could not be displayed. Use the button below to open it."
+msgstr ""
+
+#: includes/privacy.php:150
+msgid ""
+"Newspaper Archive: your web server serves files from the protected folder, "
+"so members-only PDFs can be downloaded without logging in. On Nginx, add "
+"this rule to the server configuration and reload Nginx:"
+msgstr ""
+
 #. Description of the plugin
-msgid "Manage and display a library's digital newspaper collection (PDF): issue metadata, search, title and year filters, and a built-in PDF reader."
+#: newspaper-archive.php
+msgid ""
+"Manage and display a library's digital newspaper collection (PDF): issue "
+"metadata, search, title and year filters, and a built-in PDF reader."
 msgstr ""

@@ -4,7 +4,7 @@ Tags: library, newspaper, archive, pdf, digital collection
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,11 +17,11 @@ Newspaper Archive helps libraries and archives publish scanned or born-digital n
 * Custom post type for newspaper issues and a "Newspaper Titles" taxonomy.
 * Metadata per issue: publication date, edition, page count, PDF file and access level (public or members only).
 * Public listing with search and filters by title and year via the `[newspaper_archive]` shortcode.
-* Single-issue page with an embedded PDF reader and download button.
+* Single-issue page with a page-by-page PDF reader that works on phones (bundled PDF.js, Apache-2.0) and a download button.
 * Members-only issues are streamed through a PHP endpoint that checks the visitor's login.
 * Dublin Core meta tags on each issue page.
 * Fields exposed through the REST API.
-* English is the default interface language. An Indonesian translation source file (`id_ID.po`) is included; its compiled translation is not bundled.
+* English is the default interface language. An Indonesian translation is included.
 
 = Shortcode =
 
@@ -56,6 +56,12 @@ Nothing is deleted by default. To remove issues and titles on uninstall, define 
 
 == Changelog ==
 
+= 0.5.0 =
+* Security: members-only PDFs could be downloaded without logging in on servers that ignore .htaccess. Stored filenames are now random and their location is no longer published.
+* New page-by-page PDF reader that works on phones.
+* Indonesian translation is now included.
+* Fixed issues without a publication date missing from listings.
+
 = 0.4.0 =
 * Security: preview images WordPress renders from members-only PDFs are deleted while the PDF is protected and regenerated when it becomes public.
 * Security: attaching a PDF requires permission to edit that attachment.
@@ -72,6 +78,9 @@ Nothing is deleted by default. To remove issues and titles on uninstall, define 
 * First public release: unique function prefixes, English source strings, Indonesian translation source, members-only PDF endpoint, REST-exposed meta, Dublin Core tags, safe uninstall, sortable date column.
 
 == Upgrade Notice ==
+
+= 0.5.0 =
+Security update for members-only PDFs. Back up first, update, open the dashboard so the upgrade runs, and add the server rule on Nginx.
 
 = 0.4.0 =
 Security update. Members-only PDFs are migrated to protected storage automatically after updating, and their public preview images are removed. Back up your files first.

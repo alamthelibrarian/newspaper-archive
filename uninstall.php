@@ -27,6 +27,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 require_once __DIR__ . '/includes/storage.php';
 
 delete_transient( 'newspaper_archive_years' );
+delete_transient( 'newspaper_archive_exposure' );
 wp_clear_scheduled_hook( 'newspaper_archive_migrate' );
 delete_option( 'newspaper_archive_storage_version' );
 delete_option( 'newspaper_archive_migration_cursor' );

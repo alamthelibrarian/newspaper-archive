@@ -10,10 +10,10 @@ A WordPress plugin for libraries and archives to publish and manage digital news
 - **Newspaper Issue** custom post type and **Newspaper Titles** taxonomy.
 - Issue metadata: publication date, edition/number, page count, PDF attachment, and access level (public or members only).
 - `[newspaper_archive]` shortcode with search, title and year filters, cover images, and pagination.
-- Individual issue pages with an embedded PDF reader and download link.
+- Individual issue pages with a page-by-page PDF reader that works on phones (bundled [PDF.js](https://github.com/mozilla/pdf.js), Apache-2.0) and a download link.
 - Members-only PDFs stored in a protected directory and delivered through an access-checked PHP endpoint.
 - Dublin Core metadata on issue pages and issue fields exposed through the REST API.
-- Translation-ready, with English as the original interface language and an Indonesian translation source included.
+- Translation-ready, with English as the original interface language and an Indonesian translation included.
 
 ## Installation
 
@@ -48,6 +48,7 @@ The collection archive is available at `/newspaper-issues/`, and each newspaper 
 - If the server cannot create the protected directory or move the file, the plugin will not attach that PDF as a members-only file. Ensure the PHP process has the required filesystem permissions.
 - **Nginx requires an additional server rule** because it does not read `.htaccess`. See [SECURITY.md](SECURITY.md) for the configuration example.
 - After updating, the plugin re-checks every members-only issue in small background (WP-Cron) batches and moves any PDF still in the public Media Library into protected storage. An admin notice lists issues it could not protect. Back up the site before updating.
+- Stored filenames are random, and the media REST API does not publish them. The issue screens warn administrators when the server serves the protected directory directly.
 - WordPress's generated preview images of a members-only PDF (the rendered first page) are deleted while the PDF is protected, and regenerated when it becomes public again.
 - Attaching a PDF requires permission to edit that attachment, because a members-only issue moves the file out of its public location.
 - The `newspaper_archive_can_access` filter is available to customize application-level access checks.
@@ -75,7 +76,7 @@ define( 'NEWSPAPER_ARCHIVE_RELEASE_FILES', true );
 - Full-text search using OCR output.
 - Bulk import from CSV or PDF folders, with automatic cover generation.
 - Calendar-based browsing by publication date.
-- Dublin Core/MARC metadata export and a page-by-page PDF.js reader.
+- Dublin Core/MARC metadata export.
 
 ## Contributing
 

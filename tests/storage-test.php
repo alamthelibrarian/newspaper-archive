@@ -17,7 +17,7 @@ function trailingslashit( $p ) { return rtrim( $p, '/\\' ) . '/'; }
 function untrailingslashit( $p ) { return rtrim( $p, '/\\' ); }
 function wp_mkdir_p( $d ) { return is_dir( $d ) || mkdir( $d, 0777, true ); }
 function sanitize_file_name( $f ) { return preg_replace( '/[^A-Za-z0-9._-]/', '', $f ); }
-function wp_generate_password( $n ) { return substr( md5( mt_rand() ), 0, $n ); }
+function wp_generate_password( $n ) { return substr( bin2hex( random_bytes( $n ) ), 0, $n ); }
 function wp_basename( $p ) { return basename( $p ); }
 function absint( $v ) { return abs( (int) $v ); }
 function get_attached_file( $id ) { return $GLOBALS['base'] . '/' . get_post_meta( $id, '_wp_attached_file', true ); }
@@ -47,11 +47,19 @@ $GLOBALS['meta'][7] = array(
 );
 
 check( 'public->members succeeds', newspaper_archive_set_file_access( 7, 'members' ) );
-check( 'pdf moved into private dir', is_file( "$base/newspaper-archive-private/7-koran.pdf" ) && ! is_file( "$base/2026/11/koran.pdf" ) );
+function private_pdfs() { return glob( $GLOBALS['base'] . '/newspaper-archive-private/*.pdf' ); }
+check( 'pdf moved into private dir', 1 === count( private_pdfs() ) && ! is_file( "$base/2026/11/koran.pdf" ) );
+check( 'private filename is unguessable', 1 === preg_match( '/^7-[A-Za-z0-9]{24}\\.pdf$/', basename( private_pdfs()[0] ) ) );
+$first_name = private_pdfs()[0];
 check( 'previews deleted', ! is_file( "$base/2026/11/koran-pdf.jpg" ) && ! is_file( "$base/2026/11/koran-pdf-150x150.jpg" ) );
 check( 'preview metadata cleared', array() === wp_get_attachment_metadata( 7 )['sizes'] );
 check( 'deny files written', is_file( "$base/newspaper-archive-private/.htaccess" ) && is_file( "$base/newspaper-archive-private/web.config" ) );
-check( 'members again is idempotent', newspaper_archive_set_file_access( 7, 'members' ) && is_file( "$base/newspaper-archive-private/7-koran.pdf" ) );
+check( 'members again is idempotent', newspaper_archive_set_file_access( 7, 'members' ) && array( $first_name ) === private_pdfs() );
+
+// 0.4.0 stored predictable names; re-checking renames them.
+rename( $first_name, "$base/newspaper-archive-private/7-koran.pdf" );
+update_post_meta( 7, '_wp_attached_file', 'newspaper-archive-private/7-koran.pdf' );
+check( 'predictable name is replaced', newspaper_archive_set_file_access( 7, 'members' ) && ! is_file( "$base/newspaper-archive-private/7-koran.pdf" ) && 1 === count( private_pdfs() ) && is_file( get_attached_file( 7 ) ) );
 
 check( 'members->public succeeds', newspaper_archive_set_file_access( 7, 'public' ) );
 check( 'pdf restored', is_file( "$base/2026/11/koran.pdf" ) && '2026/11/koran.pdf' === get_post_meta( 7, '_wp_attached_file', true ) );
